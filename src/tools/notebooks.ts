@@ -52,19 +52,34 @@ export function registerNotebookTools(
 ) {
   server.tool(
     "list_notebooks",
-    "List all notebooks in Zeppelin. Returns notebook IDs and paths.",
-    {},
-    async () => {
+    "List notebooks in Zeppelin. Use the query parameter to filter by path (case-insensitive substring match). Without a query, returns all notebooks (can be very large).",
+    {
+      query: z
+        .string()
+        .optional()
+        .describe(
+          "Filter notebooks by path (case-insensitive substring match). Strongly recommended to avoid huge responses.",
+        ),
+    },
+    async ({ query }) => {
       try {
-        const notebooks =
+        let notebooks =
           await client.get<ZeppelinNotebookListItem[]>("/api/notebook");
+        if (query) {
+          const q = query.toLowerCase();
+          notebooks = notebooks.filter((n) =>
+            n.path.toLowerCase().includes(q),
+          );
+        }
         const lines = notebooks.map((n) => `${n.id}  ${n.path}`);
         return {
           content: [
             {
               type: "text" as const,
               text:
-                lines.length > 0 ? lines.join("\n") : "No notebooks found.",
+                lines.length > 0
+                  ? `${lines.length} notebook(s) found:\n${lines.join("\n")}`
+                  : "No notebooks found.",
             },
           ],
         };
@@ -76,7 +91,7 @@ export function registerNotebookTools(
 
   server.tool(
     "get_notebook",
-    "Get a notebook's full content including all paragraphs with their IDs, text, and status.",
+    "Get a notebook's structure: paragraph IDs, status, and first line of text. Use get_paragraph for full content of a specific paragraph.",
     {
       notebookId: z.string().describe("The notebook ID"),
     },
@@ -88,7 +103,9 @@ export function registerNotebookTools(
         let text = `Notebook: ${notebook.name} (${notebook.id})\n`;
         text += `Paragraphs: ${notebook.paragraphs.length}\n\n`;
         for (const p of notebook.paragraphs) {
-          text += formatParagraph(p) + "\n\n";
+          const firstLine = (p.text || "(empty)").split("\n")[0];
+          const status = p.status || "UNKNOWN";
+          text += `${p.id}  [${status}]  ${firstLine}\n`;
         }
         return { content: [{ type: "text" as const, text }] };
       } catch (error: any) {

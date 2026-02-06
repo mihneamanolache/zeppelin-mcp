@@ -1,0 +1,40 @@
+{
+  "name": "@mihnea.dev/zeppelin-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Apache Zeppelin — gives Claude Code direct access to Zeppelin notebooks, paragraphs, and interpreters",
+  "main": "dist/index.js",
+  "bin": {
+    "zeppelin-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "zeppelin",
+    "apache-zeppelin",
+    "claude",
+    "ai"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mihneamanolache/zeppelin-mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "socks-proxy-agent": "^8.0.5",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "typescript": "^5.8.3"
+  }
+}

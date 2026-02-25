@@ -187,6 +187,32 @@ export function registerParagraphTools(
   );
 
   server.tool(
+    "stop_paragraph",
+    "Cancel a running paragraph.",
+    {
+      notebookId: z.string().describe("The notebook ID"),
+      paragraphId: z.string().describe("The paragraph ID"),
+    },
+    async ({ notebookId, paragraphId }) => {
+      try {
+        await client.del(
+          `/api/notebook/job/${notebookId}/${paragraphId}`,
+        );
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: `Paragraph ${paragraphId} stopped.`,
+            },
+          ],
+        };
+      } catch (error: any) {
+        return wrapError(error);
+      }
+    },
+  );
+
+  server.tool(
     "run_all_paragraphs",
     "Execute all paragraphs in a notebook sequentially.",
     {

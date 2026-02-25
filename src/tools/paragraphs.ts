@@ -234,4 +234,27 @@ export function registerParagraphTools(
       }
     },
   );
+
+  server.tool(
+    "stop_all_paragraphs",
+    "Cancel all running paragraphs in a notebook.",
+    {
+      notebookId: z.string().describe("The notebook ID"),
+    },
+    async ({ notebookId }) => {
+      try {
+        await client.del(`/api/notebook/job/${notebookId}`);
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: `All paragraphs in notebook ${notebookId} stopped.`,
+            },
+          ],
+        };
+      } catch (error: any) {
+        return wrapError(error);
+      }
+    },
+  );
 }

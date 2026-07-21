@@ -8,7 +8,7 @@ export function registerInterpreterTools(
 ) {
   server.tool(
     "restart_interpreter",
-    "Restart a Zeppelin interpreter by setting name (e.g. 'spark', 'python', 'sh', 'md'). Optionally scope to a specific notebook.",
+    "Restart a Zeppelin interpreter by setting name (e.g. 'spark', 'python', 'sh', 'md') for a specific notebook. A notebookId is required so the restart is always scoped to one notebook.",
     {
       interpreterName: z
         .string()
@@ -17,20 +17,26 @@ export function registerInterpreterTools(
         ),
       notebookId: z
         .string()
-        .optional()
         .describe(
-          "Optional notebook ID to scope the restart to a specific notebook",
+          "Notebook ID to scope the restart to a specific notebook (required — a restart without it would affect all notebooks)",
         ),
     },
     async ({ interpreterName, notebookId }) => {
       try {
-        const body: Record<string, unknown> = {};
-        if (notebookId) {
-          body.noteId = notebookId;
+        if (!notebookId) {
+          return {
+            content: [
+              {
+                type: "text" as const,
+                text: "Error: notebookId is required to restart an interpreter. A restart without a notebookId would restart the interpreter globally across all notebooks, which is not allowed.",
+              },
+            ],
+            isError: true,
+          };
         }
         await client.put(
           `/api/interpreter/setting/restart/${interpreterName}`,
-          body,
+          { noteId: notebookId },
         );
         return {
           content: [

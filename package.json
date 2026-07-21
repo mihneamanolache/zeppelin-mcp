@@ -1,6 +1,6 @@
 {
   "name": "@mihnea.dev/zeppelin-mcp",
-  "version": "1.0.2",
+  "version": "1.0.5",
   "description": "MCP server for Apache Zeppelin — gives Claude Code direct access to Zeppelin notebooks, paragraphs, and interpreters",
   "main": "dist/index.js",
   "bin": {
